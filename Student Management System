@@ -1,0 +1,133 @@
+-- ===============================
+-- STUDENT MANAGEMENT SYSTEM
+-- SQLITE COMPATIBLE CODE
+-- ===============================
+
+-- ===============================
+-- 1️⃣ STUDENT TABLE
+-- ===============================
+CREATE TABLE Student (
+    student_id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    dob TEXT,
+    gender TEXT,
+    phone TEXT,
+    email TEXT
+);
+
+-- ===============================
+-- 2️⃣ COURSE TABLE
+-- ===============================
+CREATE TABLE Course (
+    course_id INTEGER PRIMARY KEY,
+    course_name TEXT,
+    duration INTEGER
+);
+
+-- ===============================
+-- 3️⃣ FACULTY TABLE
+-- ===============================
+CREATE TABLE Faculty (
+    faculty_id INTEGER PRIMARY KEY,
+    faculty_name TEXT,
+    department TEXT
+);
+
+-- ===============================
+-- 4️⃣ ENROLLMENT TABLE
+-- ===============================
+CREATE TABLE Enrollment (
+    enroll_id INTEGER PRIMARY KEY,
+    student_id INTEGER,
+    course_id INTEGER,
+    FOREIGN KEY (student_id) REFERENCES Student(student_id),
+    FOREIGN KEY (course_id) REFERENCES Course(course_id)
+);
+
+-- ===============================
+-- 5️⃣ ATTENDANCE TABLE
+-- ===============================
+CREATE TABLE Attendance (
+    attendance_id INTEGER PRIMARY KEY,
+    student_id INTEGER,
+    total_classes INTEGER,
+    attended_classes INTEGER,
+    FOREIGN KEY (student_id) REFERENCES Student(student_id)
+);
+
+-- ===============================
+-- 6️⃣ MARKS TABLE
+-- ===============================
+CREATE TABLE Marks (
+    mark_id INTEGER PRIMARY KEY,
+    student_id INTEGER,
+    subject TEXT,
+    marks INTEGER CHECK (marks BETWEEN 0 AND 100),
+    FOREIGN KEY (student_id) REFERENCES Student(student_id)
+);
+
+-- ===============================
+-- 7️⃣ INSERT SAMPLE DATA
+-- ===============================
+
+INSERT INTO Student VALUES
+(1,'Rahul Patil','2003-05-12','Male','9876543210','rahul@gmail.com'),
+(2,'Sneha Deshmukh','2002-08-20','Female','9123456789','sneha@gmail.com');
+
+INSERT INTO Course VALUES
+(101,'Computer Engineering',4),
+(102,'Information Technology',4);
+
+INSERT INTO Faculty VALUES
+(201,'Dr. Sharma','Computer'),
+(202,'Prof. Kulkarni','IT');
+
+INSERT INTO Enrollment VALUES
+(1,1,101),
+(2,2,102);
+
+INSERT INTO Attendance VALUES
+(1,1,100,90),
+(2,2,100,85);
+
+INSERT INTO Marks VALUES
+(1,1,'DBMS',88),
+(2,1,'OOP',75),
+(3,2,'DBMS',92);
+
+-- ===============================
+-- 8️⃣ VIEW
+-- ===============================
+CREATE VIEW Student_Course_View AS
+SELECT s.name, c.course_name
+FROM Student s
+JOIN Enrollment e ON s.student_id = e.student_id
+JOIN Course c ON e.course_id = c.course_id;
+
+-- ===============================
+-- 9️⃣ IMPORTANT QUERIES
+-- ===============================
+
+-- All students
+SELECT * FROM Student;
+
+-- Students with their courses
+SELECT s.name, c.course_name
+FROM Student s
+JOIN Enrollment e ON s.student_id = e.student_id
+JOIN Course c ON e.course_id = c.course_id;
+
+-- Attendance percentage
+SELECT student_id,
+(attended_classes * 100 / total_classes) AS attendance_percentage
+FROM Attendance;
+
+-- Students scoring more than 80
+SELECT s.name, m.subject, m.marks
+FROM Student s
+JOIN Marks m ON s.student_id = m.student_id
+WHERE m.marks > 80;
+
+-- ===============================
+-- END
+-- ===============================
